@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartStrength Pro - Sport Science Management System</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#3b82f6',
+                            600: '#2563eb', // Core Primary Blue
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            accent: '#06b6d4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Export Libraries: jsPDF & html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); }
+        .dark .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 4px; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body class="bg-blue-50/40 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col md:flex-row transition-colors duration-200">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="no-print w-full md:w-64 bg-white dark:bg-slate-800 border-r border-blue-100 dark:border-slate-700/60 flex-shrink-0 flex flex-col justify-between shadow-sm transition-colors duration-200">
+        <div>
+            <!-- Brand Logo -->
+            <div class="p-5 border-b border-blue-100 dark:border-slate-700 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-brand-600 rounded-lg text-white shadow-md shadow-brand-500/20">
+                        <i data-lucide="activity" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-none text-slate-900 dark:text-white tracking-wider">SmartStrength <span class="text-brand-600 dark:text-brand-500">Pro</span></h1>
+                        <span class="text-[10px] text-brand-600 dark:text-brand-400 font-semibold tracking-wider uppercase">Sport Science System</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-3 space-y-1 text-sm font-medium">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg bg-brand-600 text-white shadow-sm transition-all">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard Overview</span>
+                </button>
+                <button onclick="switchTab('atlet')" id="nav-atlet" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700/50 hover:text-brand-600 transition-all">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Data Atlet</span>
+                </button>
+                <button onclick="switchTab('pelatih')" id="nav-pelatih" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700/50 hover:text-brand-600 transition-all">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                    <span>Data Pelatih</span>
+                </button>
+                <button onclick="switchTab('periodisasi')" id="nav-periodisasi" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700/50 hover:text-brand-600 transition-all">
+                    <i data-lucide="calendar" class="w-5 h-5"></i>
+                    <span>Periodisasi Biologis</span>
+                </button>
+                <button onclick="switchTab('program')" id="nav-program" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700/50 hover:text-brand-600 transition-all">
+                    <i data-lucide="dumbbell" class="w-5 h-5"></i>
+                    <span>Menu Program Latihan</span>
+                </button>
+                <button onclick="switchTab('biomekanika')" id="nav-biomekanika" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700/50 hover:text-brand-600 transition-all">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                    <span>Resep Biomekanika</span>
+                </button>
+                <button onclick="switchTab('monitoring')" id="nav-monitoring" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700/50 hover:text-brand-600 transition-all">
+                    <i data-lucide="line-chart" class="w-5 h-5"></i>
+                    <span>Monitoring Beban (ACWR)</span>
+                </button>
+                <button onclick="switchTab('evaluasi')" id="nav-evaluasi" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700/50 hover:text-brand-600 transition-all">
+                    <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                    <span>Evaluasi & Tes Fisik</span>
+                </button>
+                <button onclick="switchTab('msop')" id="nav-msop" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-cyan-600 dark:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-slate-700/50 transition-all">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                    <span>MSOP Plyometric Planner</span>
+                </button>
+                <button onclick="switchTab('laporan')" id="nav-laporan" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700/50 hover:text-brand-600 transition-all">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span>Laporan & Ekspor</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- User Info Bottom -->
+        <div class="p-4 border-t border-blue-100 dark:border-slate-700 flex items-center justify-between bg-blue-50/50 dark:bg-slate-800/80">
+            <div class="flex items-center space-x-3 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex-shrink-0 flex items-center justify-center font-bold text-xs shadow-sm">
+                    AT
+                </div>
+                <div class="truncate">
+                    <p id="sidebar-pelatih-nama" class="text-xs font-bold text-slate-900 dark:text-white truncate">Coach Asa Tusatria S.Pd.</p>
+                    <p id="sidebar-pelatih-title" class="text-[10px] text-brand-600 dark:text-brand-400 font-semibold truncate uppercase">SPECIALIST Sport Science</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="exportable-area" class="flex-1 flex flex-col min-w-0 bg-blue-50/30 dark:bg-slate-900 overflow-y-auto custom-scrollbar transition-colors duration-200">
+        
+        <!-- TOP NAVBAR -->
+        <header class="no-print bg-white dark:bg-slate-800 border-b border-blue-100 dark:border-slate-700 p-4 flex items-center justify-between sticky top-0 z-10 shadow-sm transition-colors duration-200">
+            <div class="flex items-center space-x-4">
+                <h2 id="current-page-title" class="text-xl font-bold text-slate-900 dark:text-white">Dashboard Overview</h2>
+            </div>
+            <div class="flex items-center space-x-3">
+                
+                <!-- Dark / Light Mode Toggle Button -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-blue-50 dark:bg-slate-700 text-brand-600 dark:text-amber-400 hover:bg-blue-100 dark:hover:bg-slate-600 transition-all flex items-center gap-1.5 text-xs font-semibold">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+                    <span id="theme-text">Mode Gelap</span>
+                </button>
+
+                <span class="px-3 py-1 rounded-full text-xs bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Auto-Save Active
+                </span>
+
+                <button onclick="resetAllData()" title="Reset Data ke Default" class="p-2 text-rose-600 hover:text-rose-700 bg-rose-50 dark:bg-rose-950/40 rounded-lg transition-all">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT CONTAINER -->
+        <div class="p-6 space-y-6">
+
+            <!-- ================= PAGE 1: DASHBOARD ================= -->
+            <section id="page-dashboard" class="page-content space-y-6">
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Atlet Terdaftar</p>
+                        <h3 id="stat-total-atlet" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">1</h3>
+                        <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-2 inline-block">1 Active, 0 Injury</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Jumlah Pelatih</p>
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mt-1">1</h3>
+                        <span class="text-xs text-brand-600 dark:text-brand-400 font-medium mt-2 inline-block">Head Sport Scientist</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Session Load</p>
+                        <h3 id="stat-total-load" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">630 AU</h3>
+                        <span class="text-xs text-brand-600 dark:text-brand-400 font-medium mt-2 inline-block">ACWR: 1.15</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Program Aktif</p>
+                        <h3 class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">1</h3>
+                        <span id="stat-fase-program" class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-2 inline-block">Persiapan Khusus</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Jadwal Hari Ini</p>
+                        <h3 class="text-2xl font-bold text-cyan-600 dark:text-cyan-400 mt-1">3 Sesi</h3>
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-2 inline-block">Plyometric & Strength</span>
+                    </div>
+                </div>
+
+                <!-- Charts Row 1 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-md font-bold text-slate-900 dark:text-white">Grafik Beban Latihan Mingguan (Training Load)</h4>
+                            <span class="text-xs bg-blue-100 text-brand-700 dark:bg-slate-700 dark:text-brand-400 px-2.5 py-1 rounded-full font-bold">Terupdate</span>
+                        </div>
+                        <canvas id="chartBeban" height="180"></canvas>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-md font-bold text-slate-900 dark:text-white">Volume vs Intensitas (Mikrosiklus Harian)</h4>
+                            <span class="text-xs bg-cyan-100 text-cyan-800 dark:bg-slate-700 dark:text-cyan-400 px-2.5 py-1 rounded-full font-bold">Persentase (%)</span>
+                        </div>
+                        <canvas id="chartVolumeIntensitas" height="180"></canvas>
+                    </div>
+                </div>
+
+                <!-- Charts Row 2: Athlete Evaluation Progress -->
+                <div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h4 class="text-md font-bold text-slate-900 dark:text-white">Grafik Tren Progress Performa Fisik Atlet</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Monitoring peningkatan Vertical Jump, Estimasi 1RM, dan Kecepatan Sprint dari waktu ke waktu.</p>
+                        </div>
+                    </div>
+                    <canvas id="chartProgressAtlet" height="100"></canvas>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 2: DATA ATLET ================= -->
+            <section id="page-atlet" class="page-content hidden space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Form Input & Profil Atlet</h3>
+                        <span class="text-xs text-emerald-600 font-semibold flex items-center gap-1"><i data-lucide="check-circle" class="w-4 h-4"></i> Data Tersimpan Otomatis</span>
+                    </div>
+                    <form id="form-atlet" onsubmit="saveAtletData(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">ID Atlet</label>
+                            <input type="text" id="atlet-id" class="w-full bg-blue-50 dark:bg-slate-700 border border-blue-200 dark:border-slate-600 rounded-lg p-2.5 text-slate-700 dark:text-slate-200 font-semibold" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Nama Lengkap</label>
+                            <input type="text" id="atlet-nama" required placeholder="Masukkan nama atlet" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Jenis Kelamin</label>
+                            <select id="atlet-gender" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="Laki-Laki">Laki-Laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Umur (Tahun)</label>
+                            <input type="number" id="atlet-umur" placeholder="21" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Tinggi Badan (cm)</label>
+                            <input type="number" id="atlet-tb" placeholder="178" oninput="calcBMI()" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Berat Badan (kg)</label>
+                            <input type="number" id="atlet-bb" placeholder="72" oninput="calcBMI()" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Indeks Massa Tubuh (BMI)</label>
+                            <input type="text" id="atlet-bmi" placeholder="Kalkulasi Otomatis" class="w-full bg-blue-50 dark:bg-slate-700 border border-blue-200 dark:border-slate-600 rounded-lg p-2.5 text-brand-600 dark:text-brand-400 font-bold" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Cabang Olahraga</label>
+                            <input type="text" id="atlet-cabor" placeholder="Sepakbola / Basket / Voli" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Posisi Bermain</label>
+                            <input type="text" id="atlet-posisi" placeholder="Winger / Point Guard" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Tingkat Atlet</label>
+                            <select id="atlet-tingkat" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="Pemula">Pemula</option>
+                                <option value="Junior">Junior</option>
+                                <option value="Elite" selected>Elite</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Dominan Kaki/Tangan</label>
+                            <select id="atlet-dominan" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="Kanan (Right-dominant)">Kanan (Right-dominant)</option>
+                                <option value="Kiri (Left-dominant)">Kiri (Left-dominant)</option>
+                                <option value="Ambidextrous">Ambidextrous</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Riwayat Cedera</label>
+                            <input type="text" id="atlet-cedera" placeholder="ACL Tear (2024), Ankle Sprain" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div class="md:col-span-3 flex justify-end mt-2">
+                            <button type="submit" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium flex items-center gap-2 shadow-sm transition-all">
+                                <i data-lucide="save" class="w-4 h-4"></i> Simpan Data Atlet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 3: DATA PELATIH ================= -->
+            <section id="page-pelatih" class="page-content hidden space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm max-w-4xl">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Profil & Lisensi Pelatih</h3>
+                    <form id="form-pelatih" onsubmit="savePelatihData(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Nama Pelatih</label>
+                            <input type="text" id="pelatih-nama" required class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Nomor Lisensi Pelatih</label>
+                            <input type="text" id="pelatih-lisensi" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Spesialisasi & Gelar</label>
+                            <input type="text" id="pelatih-gelar" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Pengalaman (Tahun)</label>
+                            <input type="number" id="pelatih-pengalaman" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Nomor Handphone / WhatsApp</label>
+                            <input type="text" id="pelatih-hp" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Email Resmi</label>
+                            <input type="email" id="pelatih-email" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div class="md:col-span-2 flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium flex items-center gap-2 shadow-sm transition-all">
+                                <i data-lucide="save" class="w-4 h-4"></i> Simpan Profil Pelatih
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 4: PERIODISASI BIOLOGIS ================= -->
+            <section id="page-periodisasi" class="page-content hidden space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Struktur Periodisasi Biologis</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Pengaturan Makrosiklus, Mesosiklus, dan Mikrosiklus serta Parameter Fisiologis Atlet.</p>
+                    
+                    <form id="form-periodisasi" onsubmit="savePeriodisasiData(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm mb-6">
+                            <div>
+                                <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Makrosiklus (Target Utama)</label>
+                                <input type="text" id="per-makro" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Jangka Waktu</label>
+                                <input type="text" id="per-waktu" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Fase Mesosiklus</label>
+                                <select id="per-meso" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                    <option value="Persiapan Umum (GPP)">Persiapan Umum (GPP)</option>
+                                    <option value="Persiapan Khusus (SPP)">Persiapan Khusus (SPP)</option>
+                                    <option value="Pra Kompetisi">Pra Kompetisi</option>
+                                    <option value="Kompetisi Utama">Kompetisi Utama</option>
+                                    <option value="Transisi / Recovery">Transisi / Recovery</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Mikrosiklus (Minggu Ke-)</label>
+                                <input type="number" id="per-mikro" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium flex items-center gap-2 shadow-sm transition-all text-sm">
+                                <i data-lucide="save" class="w-4 h-4"></i> Simpan Periodisasi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 5: MENU PROGRAM LATIHAN ================= -->
+            <section id="page-program" class="page-content hidden space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Input & Preskripsi Program Latihan Harian</h3>
+                    
+                    <form id="form-program" onsubmit="saveProgramData(event)" class="space-y-4 text-sm mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Nama Sesi Latihan</label>
+                                <input type="text" id="prog-nama" required placeholder="Contoh: Power Plyometric Session A" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Target Utama Adaptasi</label>
+                                <input type="text" id="prog-target" placeholder="Contoh: Explosive Power & SSC" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Estimasi Durasi (Menit)</label>
+                                <input type="number" id="prog-durasi" placeholder="90" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Daftar Latihan & Preskripsi Set / Reps / Load</label>
+                            <textarea id="prog-detail" rows="4" placeholder="1. Box Jump 4 Set x 5 Reps&#10;2. Depth Jump 3 Set x 6 Reps&#10;3. Back Squat 80% 1RM 4 Set x 4 Reps" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none font-mono text-xs"></textarea>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium flex items-center gap-2 shadow-sm transition-all">
+                                <i data-lucide="save" class="w-4 h-4"></i> Simpan Program Latihan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 6: BIOMECHANICS RECIPE ================= -->
+            <section id="page-biomekanika" class="page-content hidden space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Resep Variasi Biomekanika</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Modifikasi parameter mekanika gerak untuk stimulasi adaptasi neuromuskular spesifik.</p>
+
+                    <form id="form-biomekanika" onsubmit="saveBiomekanikaData(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Bidang Gerak (Planes of Motion)</label>
+                            <select id="bio-bidang" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option>Sagital (Flexion/Extension)</option>
+                                <option>Frontal (Abduction/Adduction)</option>
+                                <option>Transversal (Rotation)</option>
+                                <option>Multi-planar / Diagonal</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Jenis Kontraksi</label>
+                            <select id="bio-kontraksi" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option>Konsentrik (Concentric Dynamic)</option>
+                                <option>Eksentrik (Slow Eccentric Overload)</option>
+                                <option>Isometrik (Isometric Hold)</option>
+                                <option selected>Stretch Shortening Cycle (SSC)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Kecepatan Kontraksi</label>
+                            <select id="bio-kecepatan" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option>Lambat (Controlled Tempo)</option>
+                                <option>Sedang</option>
+                                <option>Cepat / Eksplosif</option>
+                                <option selected>Maksimal (Maximal Intent Speed)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Arah Gerakan (Vector)</label>
+                            <select id="bio-vektor" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option>Vertikal</option>
+                                <option>Horizontal</option>
+                                <option>Lateral</option>
+                                <option>Rotational</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Landing / Tumpuan</label>
+                            <select id="bio-tumpuan" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option>Bilateral (Dua Kaki)</option>
+                                <option>Unilateral (Satu Kaki)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Permukaan / Media</label>
+                            <select id="bio-media" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option>Rumput Alami / Sintetis</option>
+                                <option>Kayu Parquet Gym</option>
+                                <option>Pasir Pantai (High Compliance)</option>
+                                <option>Matras / Stability Pad</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Catatan Biomekanika & Analisis Teknik</label>
+                            <textarea id="bio-catatan" rows="3" class="w-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                        </div>
+                        <div class="md:col-span-3 flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium flex items-center gap-2 shadow-sm transition-all">
+                                <i data-lucide="save" class="w-4 h-4"></i> Simpan Resep Biomekanika
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 7: MONITORING BEBAN (ACWR) ================= -->
+            <section id="page-monitoring" class="page-content hidden space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Kalkulator Beban Latihan & ACWR</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Acute to Chronic Workload Ratio (ACWR) untuk mengidentifikasi risiko cedera dan optimalisasi performa.</p>
+
+                    <!-- Calculator Inputs -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm mb-6 bg-blue-50/40 dark:bg-slate-900 p-4 rounded-xl border border-blue-100 dark:border-slate-700">
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Durasi Sesi (Menit)</label>
+                            <input type="number" id="acwr-durasi" value="90" oninput="calcLoad()" class="w-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Session RPE (Skala 1–10)</label>
+                            <input type="number" id="acwr-rpe" value="7" min="1" max="10" oninput="calcLoad()" class="w-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-lg p-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Training Load Sesi Ini</label>
+                            <input type="text" id="acwr-session-load" value="630 AU" class="w-full bg-blue-50 dark:bg-slate-700 border border-blue-200 dark:border-slate-600 rounded-lg p-2.5 text-emerald-600 dark:text-emerald-400 font-bold" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Nilai ACWR Saat Ini</label>
+                            <input type="text" id="acwr-ratio" value="1.15 (Sweet Spot)" class="w-full bg-blue-50 dark:bg-slate-700 border border-blue-200 dark:border-slate-600 rounded-lg p-2.5 text-brand-600 dark:text-brand-400 font-bold" readonly>
+                        </div>
+                    </div>
+
+                    <!-- ACWR Visual Reference -->
+                    <div class="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="shield-check" class="w-6 h-6 text-emerald-600 dark:text-emerald-400"></i>
+                            <div>
+                                <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Status Beban: Optimal Zone (0.8 - 1.3)</h4>
+                                <p class="text-xs text-emerald-700 dark:text-emerald-400">Risiko cedera rendah, adaptasi kebugaran meningkat dengan stabil.</p>
+                            </div>
+                        </div>
+                        <button onclick="saveACWRData()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm hover:bg-emerald-700 transition-all">Simpan Log Beban</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 8: EVALUASI & TES FISIK ================= -->
+            <section id="page-evaluasi" class="page-content hidden space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Input Data Evaluasi & Tes Performa Atlet</h3>
+                        <button onclick="saveEvaluasiData()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                            <i data-lucide="save" class="w-4 h-4"></i> Simpan Hasil Tes
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div class="bg-blue-50/40 dark:bg-slate-900 p-3 rounded-lg border border-blue-100 dark:border-slate-700">
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Vertical Jump (cm)</label>
+                            <input type="number" id="ev-vj" placeholder="62.5" class="w-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-lg p-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div class="bg-blue-50/40 dark:bg-slate-900 p-3 rounded-lg border border-blue-100 dark:border-slate-700">
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Triple Hop Jump (m)</label>
+                            <input type="number" id="ev-triple" step="0.01" placeholder="7.25" class="w-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-lg p-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div class="bg-blue-50/40 dark:bg-slate-900 p-3 rounded-lg border border-blue-100 dark:border-slate-700">
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Illinois Agility Test (Detik)</label>
+                            <input type="number" id="ev-illinois" step="0.01" placeholder="15.40" class="w-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-lg p-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div class="bg-blue-50/40 dark:bg-slate-900 p-3 rounded-lg border border-blue-100 dark:border-slate-700">
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">VO₂Max Estimasi (ml/kg/min)</label>
+                            <input type="number" id="ev-vo2" step="0.1" placeholder="54.8" class="w-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-lg p-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div class="bg-blue-50/40 dark:bg-slate-900 p-3 rounded-lg border border-blue-100 dark:border-slate-700">
+                            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Sprint 30 Meter (Detik)</label>
+                            <input type="number" id="ev-sprint" step="0.01" placeholder="4.05" class="w-full bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-lg p-2 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        
+                        <!-- 1RM Calculator Box -->
+                        <div class="bg-blue-100/60 dark:bg-slate-900 p-3 rounded-lg border border-blue-200 dark:border-slate-700">
+                            <label class="block text-brand-700 dark:text-brand-400 font-bold mb-1">Kalkulator Estimasi 1RM (Epley)</label>
+                            <div class="flex gap-2">
+                                <input type="number" id="rm-weight" placeholder="Beban (kg)" oninput="calc1RM()" class="w-1/2 bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded p-1.5 text-xs text-slate-900 dark:text-white outline-none">
+                                <input type="number" id="rm-reps" placeholder="Reps" oninput="calc1RM()" class="w-1/2 bg-white dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded p-1.5 text-xs text-slate-900 dark:text-white outline-none">
+                            </div>
+                            <span id="rm-result" class="text-xs text-brand-700 dark:text-brand-400 font-bold mt-1 block">Est. 1RM: 100 kg</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 9: MODUL MSOP PLYOMETRIC PLANNER ================= -->
+            <section id="page-msop" class="page-content hidden space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-cyan-100 dark:border-slate-700/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-cyan-800 dark:text-cyan-300 flex items-center gap-2">
+                                <i data-lucide="zap" class="w-6 h-6 text-cyan-600 dark:text-cyan-400"></i> MSOP Plyometric Planner
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Matching Subject Ordinal Pairing untuk Pembagian Kelompok Latihan Eksperimen.</p>
+                        </div>
+                        <span class="px-3 py-1 bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 text-xs rounded-full border border-cyan-300 dark:border-cyan-800 font-semibold">Research Module</span>
+                    </div>
+
+                    <!-- MSOP Table Input -->
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-xs text-left text-slate-600 dark:text-slate-300">
+                            <thead class="uppercase bg-cyan-50 dark:bg-slate-700/60 text-cyan-900 dark:text-cyan-200 border-b border-cyan-200 dark:border-slate-700 font-bold">
+                                <tr>
+                                    <th class="p-2.5">No</th>
+                                    <th class="p-2.5">Nama Atlet</th>
+                                    <th class="p-2.5">Pretest Vertical Jump (cm)</th>
+                                    <th class="p-2.5">Ranking Ordinal</th>
+                                    <th class="p-2.5">Pasangan MSOP</th>
+                                    <th class="p-2.5">Kelompok Terbagi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="msop-table-body" class="divide-y divide-blue-50 dark:divide-slate-700/50 bg-white dark:bg-slate-800">
+                                <!-- Dynamic JS Population -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 10: LAPORAN & EKSPOR ================= -->
+            <section id="page-laporan" class="page-content hidden space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-blue-100 dark:border-slate-700/80 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Pusat Cetak & Ekspor Dokumen</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">Pilih format ekspor laporan performa atlet dan program latihan lengkap untuk arsip atau cetak.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button onclick="exportToPDF()" class="p-5 bg-blue-50/40 dark:bg-slate-900 hover:bg-blue-100/50 dark:hover:bg-slate-700 rounded-xl border border-blue-100 dark:border-slate-700 flex flex-col items-center justify-center text-center group transition-all">
+                            <i data-lucide="file-spreadsheet" class="w-10 h-10 text-rose-500 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <span class="font-bold text-slate-900 dark:text-white text-sm">Ekspor ke Document PDF</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Unduh laporan resmi beserta grafik visual</span>
+                        </button>
+                        <button onclick="exportToDOCX()" class="p-5 bg-blue-50/40 dark:bg-slate-900 hover:bg-blue-100/50 dark:hover:bg-slate-700 rounded-xl border border-blue-100 dark:border-slate-700 flex flex-col items-center justify-center text-center group transition-all">
+                            <i data-lucide="file-text" class="w-10 h-10 text-brand-600 dark:text-brand-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <span class="font-bold text-slate-900 dark:text-white text-sm">Ekspor ke Word (.DOCX)</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Format dokumen teks terstruktur</span>
+                        </button>
+                        <button onclick="exportToSpreadsheet()" class="p-5 bg-blue-50/40 dark:bg-slate-900 hover:bg-blue-100/50 dark:hover:bg-slate-700 rounded-xl border border-blue-100 dark:border-slate-700 flex flex-col items-center justify-center text-center group transition-all">
+                            <i data-lucide="table" class="w-10 h-10 text-emerald-600 dark:text-emerald-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                            <span class="font-bold text-slate-900 dark:text-white text-sm">Ekspor Spreadsheet (.CSV / Excel)</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tabel angka mentah siap olah</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- JAVASCRIPT LOGIC STORAGE & CHARTS -->
+    <script>
+        // Default System Initial State
+        const defaultState = {
+            pelatih: {
+                nama: "Coach Asa Tusatria S.Pd. SPECIALIST Sport Science",
+                lisensi: "LIC-SS-2026-8821",
+                gelar: "S.Pd. - SPECIALIST Sport Science & High Performance",
+                pengalaman: 8,
+                hp: "+62 812-9988-7766",
+                email: "asa.tusatria@smartstrength.pro"
+            },
+            atlet: {
+                id: "ATL-2026-001",
+                nama: "Budi Santoso",
+                gender: "Laki-Laki",
+                umur: 22,
+                tb: 178,
+                bb: 72,
+                bmi: "22.7 kg/m²",
+                cabor: "Sepakbola",
+                posisi: "Winger",
+                tingkat: "Elite",
+                dominan: "Kanan (Right-dominant)",
+                cedera: "Pernah Ankle Sprain Grade 1 (2024)"
+            },
+            periodisasi: {
+                makro: "Kejuaraan Nasional 2026",
+                waktu: "01 Jan 2026 - 30 Jun 2026",
+                meso: "Persiapan Khusus (SPP)",
+                mikro: 6
+            },
+            program: {
+                nama: "Explosive Power & Plyometric Phase",
+                target: "Pengembangan Reactive Strength Index (RSI)",
+                durasi: 90,
+                detail: "1. Depth Jump: 4 Set x 5 Reps (Rest 120s)\n2. Countermovement Jump: 3 Set x 6 Reps\n3. Back Squat Dynamic: 4 Set x 3 Reps @ 80% 1RM"
+            },
+            biomekanika: {
+                bidang: "Sagital (Flexion/Extension)",
+                kontraksi: "Stretch Shortening Cycle (SSC)",
+                kecepatan: "Maksimal (Maximal Intent Speed)",
+                vektor: "Vertikal",
+                tumpuan: "Bilateral (Dua Kaki)",
+                media: "Rumput Alami / Sintetis",
+                catatan: "Fokus aksentuasi dorongan panggul (triple extension) & minimalisasi Ground Contact Time."
+            },
+            acwr: {
+                durasi: 90,
+                rpe: 7,
+                sessionLoad: 630,
+                ratio: 1.15
+            },
+            evaluasi: {
+                vj: 62.5,
+                triple: 7.25,
+                illinois: 15.40,
+                vo2: 54.8,
+                sprint: 4.05,
+                est1rm: 100
+            }
+        };
+
+        let appData = {};
+
+        // Load or Init Data from LocalStorage
+        function initData() {
+            const saved = localStorage.getItem('smartstrength_data');
+            if (saved) {
+                try { appData = JSON.parse(saved); } catch(e) { appData = defaultState; }
+            } else {
+                appData = defaultState;
+                saveToStorage();
+            }
+            populateForms();
+            initCharts();
+            renderMSOPTable();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('smartstrength_data', JSON.stringify(appData));
+        }
+
+        function resetAllData() {
+            if(confirm("Apakah Anda yakin ingin mereset seluruh data ke versi awal?")) {
+                localStorage.removeItem('smartstrength_data');
+                appData = defaultState;
+                saveToStorage();
+                populateForms();
+                initCharts();
+                renderMSOPTable();
+                alert("Data berhasil di-reset!");
+            }
+        }
+
+        // Populate Forms with Loaded State
+        function populateForms() {
+            // Pelatih
+            document.getElementById('pelatih-nama').value = appData.pelatih.nama;
+            document.getElementById('pelatih-lisensi').value = appData.pelatih.lisensi;
+            document.getElementById('pelatih-gelar').value = appData.pelatih.gelar;
+            document.getElementById('pelatih-pengalaman').value = appData.pelatih.pengalaman;
+            document.getElementById('pelatih-hp').value = appData.pelatih.hp;
+            document.getElementById('pelatih-email').value = appData.pelatih.email;
+            document.getElementById('sidebar-pelatih-nama').innerText = appData.pelatih.nama.split(' S.Pd')[0];
+
+            // Atlet
+            document.getElementById('atlet-id').value = appData.atlet.id;
+            document.getElementById('atlet-nama').value = appData.atlet.nama;
+            document.getElementById('atlet-gender').value = appData.atlet.gender;
+            document.getElementById('atlet-umur').value = appData.atlet.umur;
+            document.getElementById('atlet-tb').value = appData.atlet.tb;
+            document.getElementById('atlet-bb').value = appData.atlet.bb;
+            document.getElementById('atlet-bmi').value = appData.atlet.bmi;
+            document.getElementById('atlet-cabor').value = appData.atlet.cabor;
+            document.getElementById('atlet-posisi').value = appData.atlet.posisi;
+            document.getElementById('atlet-tingkat').value = appData.atlet.tingkat;
+            document.getElementById('atlet-dominan').value = appData.atlet.dominan;
+            document.getElementById('atlet-cedera').value = appData.atlet.cedera;
+
+            // Periodisasi
+            document.getElementById('per-makro').value = appData.periodisasi.makro;
+            document.getElementById('per-waktu').value = appData.periodisasi.waktu;
+            document.getElementById('per-meso').value = appData.periodisasi.meso;
+            document.getElementById('per-mikro').value = appData.periodisasi.mikro;
+            document.getElementById('stat-fase-program').innerText = appData.periodisasi.meso;
+
+            // Program
+            document.getElementById('prog-nama').value = appData.program.nama;
+            document.getElementById('prog-target').value = appData.program.target;
+            document.getElementById('prog-durasi').value = appData.program.durasi;
+            document.getElementById('prog-detail').value = appData.program.detail;
+
+            // Biomekanika
+            document.getElementById('bio-bidang').value = appData.biomekanika.bidang;
+            document.getElementById('bio-kontraksi').value = appData.biomekanika.kontraksi;
+            document.getElementById('bio-kecepatan').value = appData.biomekanika.kecepatan;
+            document.getElementById('bio-vektor').value = appData.biomekanika.vektor;
+            document.getElementById('bio-tumpuan').value = appData.biomekanika.tumpuan;
+            document.getElementById('bio-media').value = appData.biomekanika.media;
+            document.getElementById('bio-catatan').value = appData.biomekanika.catatan;
+
+            // ACWR
+            document.getElementById('acwr-durasi').value = appData.acwr.durasi;
+            document.getElementById('acwr-rpe').value = appData.acwr.rpe;
+            document.getElementById('acwr-session-load').value = `${appData.acwr.sessionLoad} AU`;
+            document.getElementById('stat-total-load').innerText = `${appData.acwr.sessionLoad} AU`;
+
+            // Evaluasi
+            document.getElementById('ev-vj').value = appData.evaluasi.vj;
+            document.getElementById('ev-triple').value = appData.evaluasi.triple;
+            document.getElementById('ev-illinois').value = appData.evaluasi.illinois;
+            document.getElementById('ev-vo2').value = appData.evaluasi.vo2;
+            document.getElementById('ev-sprint').value = appData.evaluasi.sprint;
+            document.getElementById('rm-result').innerText = `Est. 1RM: ${appData.evaluasi.est1rm} kg`;
+        }
+
+        // Save Form Handlers
+        function savePelatihData(e) {
+            e.preventDefault();
+            appData.pelatih.nama = document.getElementById('pelatih-nama').value;
+            appData.pelatih.lisensi = document.getElementById('pelatih-lisensi').value;
+            appData.pelatih.gelar = document.getElementById('pelatih-gelar').value;
+            appData.pelatih.pengalaman = document.getElementById('pelatih-pengalaman').value;
+            appData.pelatih.hp = document.getElementById('pelatih-hp').value;
+            appData.pelatih.email = document.getElementById('pelatih-email').value;
+            saveToStorage();
+            populateForms();
+            alert("Data Pelatih berhasil disimpan!");
+        }
+
+        function saveAtletData(e) {
+            e.preventDefault();
+            appData.atlet.nama = document.getElementById('atlet-nama').value;
+            appData.atlet.gender = document.getElementById('atlet-gender').value;
+            appData.atlet.umur = document.getElementById('atlet-umur').value;
+            appData.atlet.tb = document.getElementById('atlet-tb').value;
+            appData.atlet.bb = document.getElementById('atlet-bb').value;
+            appData.atlet.cabor = document.getElementById('atlet-cabor').value;
+            appData.atlet.posisi = document.getElementById('atlet-posisi').value;
+            appData.atlet.tingkat = document.getElementById('atlet-tingkat').value;
+            appData.atlet.dominan = document.getElementById('atlet-dominan').value;
+            appData.atlet.cedera = document.getElementById('atlet-cedera').value;
+            saveToStorage();
+            renderMSOPTable();
+            alert("Data Atlet berhasil disimpan!");
+        }
+
+        function savePeriodisasiData(e) {
+            e.preventDefault();
+            appData.periodisasi.makro = document.getElementById('per-makro').value;
+            appData.periodisasi.waktu = document.getElementById('per-waktu').value;
+            appData.periodisasi.meso = document.getElementById('per-meso').value;
+            appData.periodisasi.mikro = document.getElementById('per-mikro').value;
+            saveToStorage();
+            populateForms();
+            alert("Periodisasi Biologis tersimpan!");
+        }
+
+        function saveProgramData(e) {
+            e.preventDefault();
+            appData.program.nama = document.getElementById('prog-nama').value;
+            appData.program.target = document.getElementById('prog-target').value;
+            appData.program.durasi = document.getElementById('prog-durasi').value;
+            appData.program.detail = document.getElementById('prog-detail').value;
+            saveToStorage();
+            alert("Program Latihan tersimpan!");
+        }
+
+        function saveBiomekanikaData(e) {
+            e.preventDefault();
+            appData.biomekanika.bidang = document.getElementById('bio-bidang').value;
+            appData.biomekanika.kontraksi = document.getElementById('bio-kontraksi').value;
+            appData.biomekanika.kecepatan = document.getElementById('bio-kecepatan').value;
+            appData.biomekanika.vektor = document.getElementById('bio-vektor').value;
+            appData.biomekanika.tumpuan = document.getElementById('bio-tumpuan').value;
+            appData.biomekanika.media = document.getElementById('bio-media').value;
+            appData.biomekanika.catatan = document.getElementById('bio-catatan').value;
+            saveToStorage();
+            alert("Resep Biomekanika tersimpan!");
+        }
+
+        function saveACWRData() {
+            appData.acwr.durasi = parseFloat(document.getElementById('acwr-durasi').value) || 0;
+            appData.acwr.rpe = parseFloat(document.getElementById('acwr-rpe').value) || 0;
+            appData.acwr.sessionLoad = appData.acwr.durasi * appData.acwr.rpe;
+            saveToStorage();
+            populateForms();
+            alert("Log ACWR berhasil diperbarui!");
+        }
+
+        function saveEvaluasiData() {
+            appData.evaluasi.vj = parseFloat(document.getElementById('ev-vj').value) || 0;
+            appData.evaluasi.triple = parseFloat(document.getElementById('ev-triple').value) || 0;
+            appData.evaluasi.illinois = parseFloat(document.getElementById('ev-illinois').value) || 0;
+            appData.evaluasi.vo2 = parseFloat(document.getElementById('ev-vo2').value) || 0;
+            appData.evaluasi.sprint = parseFloat(document.getElementById('ev-sprint').value) || 0;
+            saveToStorage();
+            initCharts();
+            renderMSOPTable();
+            alert("Evaluasi Fisik berhasil diperbarui!");
+        }
+
+        // Calculators
+        function calcBMI() {
+            const tb = parseFloat(document.getElementById('atlet-tb').value) / 100;
+            const bb = parseFloat(document.getElementById('atlet-bb').value);
+            if (tb > 0 && bb > 0) {
+                const bmi = (bb / (tb * tb)).toFixed(1);
+                const result = `${bmi} kg/m²`;
+                document.getElementById('atlet-bmi').value = result;
+                appData.atlet.bmi = result;
+            }
+        }
+
+        function calc1RM() {
+            const weight = parseFloat(document.getElementById('rm-weight').value);
+            const reps = parseFloat(document.getElementById('rm-reps').value);
+            if (weight > 0 && reps > 0) {
+                const oneRM = Math.round(weight * (1 + reps / 30));
+                document.getElementById('rm-result').innerText = `Est. 1RM: ${oneRM} kg`;
+                appData.evaluasi.est1rm = oneRM;
+            }
+        }
+
+        function calcLoad() {
+            const durasi = parseFloat(document.getElementById('acwr-durasi').value) || 0;
+            const rpe = parseFloat(document.getElementById('acwr-rpe').value) || 0;
+            const sessionLoad = durasi * rpe;
+            document.getElementById('acwr-session-load').value = `${sessionLoad} AU`;
+        }
+
+        function renderMSOPTable() {
+            const tbody = document.getElementById('msop-table-body');
+            tbody.innerHTML = `
+                <tr class="hover:bg-blue-50/30 dark:hover:bg-slate-700/30 transition-colors">
+                    <td class="p-2.5">1</td>
+                    <td class="p-2.5 font-bold text-slate-900 dark:text-white">${appData.atlet.nama}</td>
+                    <td class="p-2.5">${appData.evaluasi.vj} cm</td>
+                    <td class="p-2.5 font-bold text-cyan-600 dark:text-cyan-400">Rank 1</td>
+                    <td class="p-2.5">Pasangan 1</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 font-bold">Kelompok A (Eksperimen)</span></td>
+                </tr>
+            `;
+        }
+
+        // UI Router
+        function switchTab(tabId) {
+            document.querySelectorAll('.page-content').forEach(page => page.classList.add('hidden'));
+            const target = document.getElementById(`page-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+            }
+
+            const titles = {
+                'dashboard': 'Dashboard Overview',
+                'atlet': 'Manajemen Data Atlet',
+                'pelatih': 'Profil & Sertifikasi Pelatih',
+                'periodisasi': 'Periodisasi Biologis',
+                'program': 'Pustaka Program Latihan',
+                'biomekanika': 'Resep Biomekanika Gerak',
+                'monitoring': 'Monitoring Beban Latihan (ACWR)',
+                'evaluasi': 'Evaluasi & Tes Fisik',
+                'msop': 'MSOP Plyometric Research Planner',
+                'laporan': 'Pusat Laporan & Ekspor'
+            };
+            document.getElementById('current-page-title').innerText = titles[tabId] || 'SmartStrength Pro';
+        }
+
+        // Dark / Light Mode Toggle
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                themeText.innerText = 'Mode Gelap';
+                themeIcon.setAttribute('data-lucide', 'moon');
+            } else {
+                html.classList.add('dark');
+                themeText.innerText = 'Mode Terang';
+                themeIcon.setAttribute('data-lucide', 'sun');
+            }
+            lucide.createIcons();
+            initCharts();
+        }
+
+        // Chart Initialization
+        let chartBebanInst = null;
+        let chartVolIntInst = null;
+        let chartProgInst = null;
+
+        function initCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : '#eff6ff';
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+
+            if (chartBebanInst) chartBebanInst.destroy();
+            if (chartVolIntInst) chartVolIntInst.destroy();
+            if (chartProgInst) chartProgInst.destroy();
+
+            // Chart 1: Beban
+            const ctx1 = document.getElementById('chartBeban')?.getContext('2d');
+            if (ctx1) {
+                chartBebanInst = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: ['M-1', 'M-2', 'M-3', 'M-4 (Deload)', 'M-5', 'M-6 (Saat Ini)'],
+                        datasets: [{
+                            label: 'Training Load (AU)',
+                            data: [1800, 2100, 2450, 1400, 2200, appData.acwr.sessionLoad || 630],
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { labels: { color: textColor } } },
+                        scales: {
+                            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                            y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: Volume vs Intensitas
+            const ctx2 = document.getElementById('chartVolumeIntensitas')?.getContext('2d');
+            if (ctx2) {
+                chartVolIntInst = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+                        datasets: [
+                            { label: 'Volume (%)', data: [80, 60, 90, 40, 75, 50], backgroundColor: '#2563eb' },
+                            { label: 'Intensitas (%)', data: [65, 85, 70, 50, 90, 60], backgroundColor: '#06b6d4' }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { labels: { color: textColor } } },
+                        scales: {
+                            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                            y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                        }
+                    }
+                });
+            }
+
+            // Chart 3: Progress Performa
+            const ctx3 = document.getElementById('chartProgressAtlet')?.getContext('2d');
+            if (ctx3) {
+                chartProgInst = new Chart(ctx3, {
+                    type: 'line',
+                    data: {
+                        labels: ['Tes Pre-season', 'Tes Mid-season', 'Hasil Tes Terbaru'],
+                        datasets: [
+                            {
+                                label: 'Vertical Jump (cm)',
+                                data: [55.0, 58.5, appData.evaluasi.vj],
+                                borderColor: '#06b6d4',
+                                backgroundColor: '#06b6d4',
+                                tension: 0.2
+                            },
+                            {
+                                label: 'Est 1RM Squat (kg)',
+                                data: [85, 92, appData.evaluasi.est1rm],
+                                borderColor: '#2563eb',
+                                backgroundColor: '#2563eb',
+                                tension: 0.2
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { labels: { color: textColor } } },
+                        scales: {
+                            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                            y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // ================= EXPORT FUNCTIONS =================
+
+        // 1. Export PDF Function
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const element = document.getElementById('exportable-area');
+            
+            alert("Sedang memproses ekspor PDF, mohon tunggu sebentar...");
+
+            html2canvas(element, { scale: 1.5, useCORS: true }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 210;
+                const pageHeight = 297;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+
+                pdf.save(`Laporan_SmartStrength_${appData.atlet.nama.replace(/ /g, '_')}.pdf`);
+            });
+        }
+
+        // 2. Export Spreadsheet CSV / Excel
+        function exportToSpreadsheet() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "SMARTSTRENGTH PRO - LAPORAN PERFORMA ATLET\n\n";
+            
+            // Pelatih
+            csvContent += "DATA PELATIH\n";
+            csvContent += `Nama Pelatih,${appData.pelatih.nama}\n`;
+            csvContent += `Lisensi,${appData.pelatih.lisensi}\n`;
+            csvContent += `Gelar / Spesialisasi,${appData.pelatih.gelar}\n\n`;
+
+            // Atlet
+            csvContent += "DATA ATLET\n";
+            csvContent += `ID Atlet,${appData.atlet.id}\n`;
+            csvContent += `Nama Atlet,${appData.atlet.nama}\n`;
+            csvContent += `Tinggi Badan,${appData.atlet.tb} cm\n`;
+            csvContent += `Berat Badan,${appData.atlet.bb} kg\n`;
+            csvContent += `BMI,${appData.atlet.bmi}\n`;
+            csvContent += `Cabor / Posisi,${appData.atlet.cabor} / ${appData.atlet.posisi}\n\n`;
+
+            // Evaluasi
+            csvContent += "HASIL TES PERFORMA FISIK\n";
+            csvContent += `Vertical Jump,${appData.evaluasi.vj} cm\n`;
+            csvContent += `Triple Hop Jump,${appData.evaluasi.triple} m\n`;
+            csvContent += `VO2Max Estimasi,${appData.evaluasi.vo2} ml/kg/min\n`;
+            csvContent += `Sprint 30M,${appData.evaluasi.sprint} s\n`;
+            csvContent += `Est 1RM Squat,${appData.evaluasi.est1rm} kg\n`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Data_SmartStrength_${appData.atlet.nama.replace(/ /g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 3. Export DOCX Document Function
+        function exportToDOCX() {
+            let docContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><title>Laporan Performa Atlet</title></head>
+                <body style="font-family:Arial, sans-serif;">
+                    <h2 style="color:#2563eb;">SMARTSTRENGTH PRO - SPORT SCIENCE REPORT</h2>
+                    <hr/>
+                    <h3>1. DATA PELATIH</h3>
+                    <p><b>Nama:</b> ${appData.pelatih.nama}</p>
+                    <p><b>Lisensi:</b> ${appData.pelatih.lisensi}</p>
+                    <p><b>Spesialisasi:</b> ${appData.pelatih.gelar}</p>
+
+                    <h3>2. DATA ATLET</h3>
+                    <p><b>Nama Atlet:</b> ${appData.atlet.nama} (ID: ${appData.atlet.id})</p>
+                    <p><b>Cabor / Posisi:</b> ${appData.atlet.cabor} / ${appData.atlet.posisi}</p>
+                    <p><b>Postur:</b> ${appData.atlet.tb} cm | ${appData.atlet.bb} kg (BMI: ${appData.atlet.bmi})</p>
+
+                    <h3>3. PERIODISASI & PROGRAM</h3>
+                    <p><b>Makrosiklus:</b> ${appData.periodisasi.makro}</p>
+                    <p><b>Mesosiklus:</b> ${appData.periodisasi.meso}</p>
+                    <p><b>Program Aktif:</b> ${appData.program.nama}</p>
+                    <p><b>Detail Preskripsi:</b></p>
+                    <pre>${appData.program.detail}</pre>
+
+                    <h3>4. HASIL TES FISIK</h3>
+                    <ul>
+                        <li><b>Vertical Jump:</b> ${appData.evaluasi.vj} cm</li>
+                        <li><b>Triple Hop Jump:</b> ${appData.evaluasi.triple} m</li>
+                        <li><b>Sprint 30 Meter:</b> ${appData.evaluasi.sprint} detik</li>
+                        <li><b>Estimasi 1RM:</b> ${appData.evaluasi.est1rm} kg</li>
+                    </ul>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff' + docContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Dokumen_Laporan_${appData.atlet.nama.replace(/ /g, '_')}.docx`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Initialize App
+        window.addEventListener('load', () => {
+            initData();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
